@@ -19,13 +19,17 @@
     <link rel="stylesheet" href="/src/styles.css" />
     <script type="application/ld+json">
       {"@context":"https://schema.org","@graph":[
-        {"@type":"BarberShop","name":"Barbearia Rubaiyat, unidade Salém Bechara","telephone":"+55 11 99740-5482","address":{"@type":"PostalAddress","streetAddress":"Rua Salém Bechara, 88","addressLocality":"Osasco","addressRegion":"SP","postalCode":"06018-180","addressCountry":"BR"},"openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-18:00"]},
-        {"@type":"BarberShop","name":"Barbearia Rubaiyat, unidade Santo Antônio","telephone":"+55 11 99740-5482","address":{"@type":"PostalAddress","streetAddress":"Avenida Santo Antônio, 1486","addressLocality":"Osasco","addressRegion":"SP","addressCountry":"BR"},"openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-18:00"]},
-        {"@type":"BarberShop","name":"Barbearia Rubaiyat, unidade Dionysia","telephone":"+55 11 99740-5482","address":{"@type":"PostalAddress","streetAddress":"Avenida Dionysia Alves Barreto, 500, loja 8","addressLocality":"Osasco","addressRegion":"SP","postalCode":"06086-040","addressCountry":"BR"},"openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-18:00"]}
+        {"@type":"BarberShop","name":"Barbearia Rubaiyat, unidade Salém Bechara","geo":{"@type":"GeoCoordinates","latitude":-23.5387926,"longitude":-46.7763604},"hasMap":"https://www.google.com/maps/search/?api=1&query=Barbearia+Rubaiyat+Sal%C3%A9m+Bechara+Osasco&query_place_id=ChIJIQy4hFr_zpQRk2LheJwpoxs","sameAs":["https://www.instagram.com/rubaiyatbarbearia/","https://www.tiktok.com/@barbeariarubaiyat"],"telephone":"+55 11 99740-5482","address":{"@type":"PostalAddress","streetAddress":"Rua Salém Bechara, 88","addressLocality":"Osasco","addressRegion":"SP","postalCode":"06018-180","addressCountry":"BR"},"openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-18:00"]},
+        {"@type":"BarberShop","name":"Barbearia Rubaiyat, unidade Santo Antônio","geo":{"@type":"GeoCoordinates","latitude":-23.5402911,"longitude":-46.7791958},"hasMap":"https://www.google.com/maps/search/?api=1&query=Barbearia+Rubaiyat+Santo+Ant%C3%B4nio+Osasco&query_place_id=ChIJMZ7Lfu__zpQRF52c6i3xULA","sameAs":["https://www.instagram.com/rubaiyatbarbearia/","https://www.tiktok.com/@barbeariarubaiyat"],"telephone":"+55 11 99740-5482","address":{"@type":"PostalAddress","streetAddress":"Avenida Santo Antônio, 1486","addressLocality":"Osasco","addressRegion":"SP","addressCountry":"BR"},"openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-18:00"]},
+        {"@type":"BarberShop","name":"Barbearia Rubaiyat, unidade Dionysia","geo":{"@type":"GeoCoordinates","latitude":-23.5353523,"longitude":-46.7838616},"hasMap":"https://www.google.com/maps/search/?api=1&query=Barbearia+Rubaiyat+Dionysia+Osasco&query_place_id=ChIJD3a-dX__zpQRd_CeQy2p1AA","sameAs":["https://www.instagram.com/rubaiyatbarbearia/","https://www.tiktok.com/@barbeariarubaiyat"],"telephone":"+55 11 99740-5482","address":{"@type":"PostalAddress","streetAddress":"Avenida Dionysia Alves Barreto, 350","addressLocality":"Osasco","addressRegion":"SP","postalCode":"06086-040","addressCountry":"BR"},"openingHours":["Mo-Fr 09:00-20:00","Sa 08:00-18:00"]}
       ]}
     </script>
   </head>
   <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="ic-insta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5.2" /><circle cx="12" cy="12" r="4.1" /><circle cx="17.1" cy="6.9" r="1.2" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="ic-mapa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21.4c4.6-4.9 6.9-8.7 6.9-11.6a6.9 6.9 0 0 0-13.8 0c0 2.9 2.3 6.7 6.9 11.6Z" /><circle cx="12" cy="9.8" r="2.4" /></symbol>
+    </svg>
     <canvas class="scene" aria-hidden="true"></canvas>
 
     <header class="top">
@@ -33,9 +37,11 @@
       <nav aria-label="Menu">
         <a href="#toalha">O ritual</a>
         <a href="#servicos">Serviços</a>
+        <a href="#instagram">Fotos</a>
         <a href="#unidades">Unidades</a>
         <a href="#contato">Contato</a>
       </nav>
+      <p class="quick"><a href="https://www.instagram.com/rubaiyatbarbearia/" target="_blank" rel="noopener" aria-label="Instagram da Rubaiyat" title="Instagram"><svg class="ic" aria-hidden="true"><use href="#ic-insta" /></svg></a><a href="#unidades" aria-label="Mapa das unidades" title="Mapa das unidades"><svg class="ic" aria-hidden="true"><use href="#ic-mapa" /></svg></a></p>
       <a class="btn" href="#unidades" data-agendar>Agendar</a>
     </header>
 
@@ -78,13 +84,17 @@
           <p class="after"><a class="btn is-ink" href="#unidades" data-agendar>Escolher horário</a><span>Preços iguais nas três unidades. A lista completa está na agenda de cada uma.</span></p>
         </section>
 
-        <section class="cuts" aria-label="Trabalhos da casa">
-          <ul>
-            <li><img src="%BASE_URL%img/grisalho-720.webp" width="720" height="1279" alt="Corte em cabelo grisalho, penteado para trás" loading="lazy" /></li>
-            <li><img src="%BASE_URL%img/tesoura-720.webp" width="720" height="1279" alt="Corte com tesoura dourada e pente" loading="lazy" /></li>
-            <li><img src="%BASE_URL%img/perfil-720.webp" width="720" height="1279" alt="Corte e barba vistos de perfil" loading="lazy" /></li>
-            <li><img src="%BASE_URL%img/oculos-720.webp" width="720" height="1279" alt="Cabelo sendo finalizado com as mãos" loading="lazy" /></li>
-            <li><img src="%BASE_URL%img/costas-720.webp" width="720" height="1278" alt="Corte médio visto de trás" loading="lazy" /></li>
+        <section class="social" id="instagram">
+          <div class="social-top">
+            <h2>Os cortes da casa, <em>estão no Instagram.</em></h2>
+            <p class="acts"><a class="btn is-ink" href="https://www.instagram.com/rubaiyatbarbearia/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#ic-insta" /></svg>Seguir @rubaiyatbarbearia</a><a class="link" href="https://www.tiktok.com/@barbeariarubaiyat" target="_blank" rel="noopener">TikTok</a></p>
+          </div>
+          <ul class="cuts">
+            <li><a href="https://www.instagram.com/p/Ddb3oHsJF7M/" target="_blank" rel="noopener"><img src="%BASE_URL%img/grisalho-720.webp" width="720" height="1279" alt="Corte em cabelo grisalho, penteado para trás. Ver no Instagram" loading="lazy" /><svg class="ic" aria-hidden="true"><use href="#ic-insta" /></svg></a></li>
+            <li><a href="https://www.instagram.com/p/DeCXxQCoy10/" target="_blank" rel="noopener"><img src="%BASE_URL%img/tesoura-720.webp" width="720" height="1279" alt="Corte com tesoura dourada e pente. Ver no Instagram" loading="lazy" /><svg class="ic" aria-hidden="true"><use href="#ic-insta" /></svg></a></li>
+            <li><a href="https://www.instagram.com/p/DePLqEMoXfG/" target="_blank" rel="noopener"><img src="%BASE_URL%img/perfil-720.webp" width="720" height="1279" alt="Corte e barba vistos de perfil. Ver no Instagram" loading="lazy" /><svg class="ic" aria-hidden="true"><use href="#ic-insta" /></svg></a></li>
+            <li><a href="https://www.instagram.com/p/Dd7O8cyPtSI/" target="_blank" rel="noopener"><img src="%BASE_URL%img/oculos-720.webp" width="720" height="1279" alt="Cabelo sendo finalizado com as mãos. Ver no Instagram" loading="lazy" /><svg class="ic" aria-hidden="true"><use href="#ic-insta" /></svg></a></li>
+            <li><a href="https://www.instagram.com/p/DfmwLgdoV8Q/" target="_blank" rel="noopener"><img src="%BASE_URL%img/costas-720.webp" width="720" height="1278" alt="Corte médio visto de trás. Ver no Instagram" loading="lazy" /><svg class="ic" aria-hidden="true"><use href="#ic-insta" /></svg></a></li>
           </ul>
         </section>
 
@@ -114,6 +124,7 @@
           <ul class="rows">
             <li><a href="https://wa.me/5511997405482?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20quero%20tirar%20uma%20d%C3%BAvida." target="_blank" rel="noopener"><b>WhatsApp</b><i>(11) 99740-5482</i></a></li>
             <li><a href="https://www.instagram.com/rubaiyatbarbearia/" target="_blank" rel="noopener"><b>Instagram</b><i>@rubaiyatbarbearia</i></a></li>
+            <li><a href="#unidades"><b>Como chegar</b><i>Mapa das unidades</i></a></li>
             <li><a href="https://wa.me/5511997405482?text=Ol%C3%A1%21%20Vim%20pelo%20site%20e%20gostaria%20de%20trabalhar%20com%20voc%C3%AAs." target="_blank" rel="noopener"><b>Trabalhe na Rubaiyat</b><i>Mandar mensagem</i></a></li>
           </ul>
         </section>
@@ -122,33 +133,38 @@
       <div class="last">
         <section class="units" id="unidades">
           <h2>Três pontos <em>em Osasco.</em></h2>
+          <p class="lead">Nota 5,0 no Google nas três unidades, em mais de 2 mil avaliações.</p>
           <ul>
             <li>
-              <i data-dot aria-hidden="true"></i>
               <h3>Salém Bechara</h3>
               <p>Rua Salém Bechara, 88, Bela Vista</p>
-              <p class="park">Estacionamento conveniado na Rua Paulo Lício Rizzo, 30, prédio da Femme</p>
-              <p class="go"><a class="btn is-main" href="https://sites.appbarber.com.br/barbeariarubaiy-h9vl" target="_blank" rel="noopener">Agendar aqui</a><a class="link" href="https://www.google.com/maps/search/?api=1&query=Barbearia+Rubaiyat+Rua+Sal%C3%A9m+Bechara+88+Osasco" target="_blank" rel="noopener">Mapa</a></p>
+              <p class="park">Estacionamento conveniado: Rua Paulo Lício Rizzo, 30, na Femme</p>
+              <p class="go"><a class="btn is-main" href="https://sites.appbarber.com.br/barbeariarubaiy-h9vl" target="_blank" rel="noopener">Agendar aqui</a><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Barbearia+Rubaiyat+Sal%C3%A9m+Bechara+Osasco&amp;query_place_id=ChIJIQy4hFr_zpQRk2LheJwpoxs" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#ic-mapa" /></svg>Abrir no Maps</a></p>
             </li>
             <li>
-              <i data-dot aria-hidden="true"></i>
               <h3>Santo Antônio</h3>
               <p>Avenida Santo Antônio, 1486, Vila Osasco</p>
-              <p class="park">Estacionamento conveniado na Avenida Santo Antônio, 1453, Hotel Urban</p>
-              <p class="go"><a class="btn is-main" href="https://sites.appbarber.com.br/barbeariarubaiy-vpyn" target="_blank" rel="noopener">Agendar aqui</a><a class="link" href="https://www.google.com/maps/search/?api=1&query=Barbearia+Rubaiyat+Avenida+Santo+Ant%C3%B4nio+1486+Osasco" target="_blank" rel="noopener">Mapa</a></p>
+              <p class="park">Estacionamento conveniado: Av. Santo Antônio, 1453, Hotel Urban</p>
+              <p class="go"><a class="btn is-main" href="https://sites.appbarber.com.br/barbeariarubaiy-vpyn" target="_blank" rel="noopener">Agendar aqui</a><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Barbearia+Rubaiyat+Santo+Ant%C3%B4nio+Osasco&amp;query_place_id=ChIJMZ7Lfu__zpQRF52c6i3xULA" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#ic-mapa" /></svg>Abrir no Maps</a></p>
             </li>
             <li>
-              <i data-dot aria-hidden="true"></i>
               <h3>Dionysia</h3>
-              <p>Avenida Dionysia Alves Barreto, 500, loja 8, Vila Osasco</p>
-              <p class="park"></p>
-              <p class="go"><a class="btn is-main" href="https://sites.appbarber.com.br/agendamento/barbeariarubaiy-wtde" target="_blank" rel="noopener">Agendar aqui</a><a class="link" href="https://www.google.com/maps/search/?api=1&query=Barbearia+Rubaiyat+Avenida+Dionysia+Alves+Barreto+500+Osasco" target="_blank" rel="noopener">Mapa</a></p>
+              <p>Avenida Dionysia Alves Barreto, 350, Vila Osasco</p>
+              <p class="park">No Osasco Trade &amp; Convention Center</p>
+              <p class="go"><a class="btn is-main" href="https://sites.appbarber.com.br/agendamento/barbeariarubaiy-wtde" target="_blank" rel="noopener">Agendar aqui</a><a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=Barbearia+Rubaiyat+Dionysia+Osasco&amp;query_place_id=ChIJD3a-dX__zpQRd_CeQy2p1AA" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#ic-mapa" /></svg>Abrir no Maps</a></p>
             </li>
           </ul>
+          <div class="map" data-mapa>
+            <img src="%BASE_URL%img/mapa-parado.webp" width="1200" height="855" alt="Mapa de Osasco com as três unidades marcadas" loading="lazy" />
+            <a data-pino href="https://www.google.com/maps/search/?api=1&amp;query=Barbearia+Rubaiyat+Sal%C3%A9m+Bechara+Osasco&amp;query_place_id=ChIJIQy4hFr_zpQRk2LheJwpoxs" target="_blank" rel="noopener" style="--x:66.6%;--y:55.7%" aria-label="Salém Bechara no Google Maps">Salém Bechara</a>
+            <a data-pino href="https://www.google.com/maps/search/?api=1&amp;query=Barbearia+Rubaiyat+Santo+Ant%C3%B4nio+Osasco&amp;query_place_id=ChIJMZ7Lfu__zpQRF52c6i3xULA" target="_blank" rel="noopener" style="--x:54.0%;--y:65.9%" aria-label="Santo Antônio no Google Maps">Santo Antônio</a>
+            <a data-pino href="https://www.google.com/maps/search/?api=1&amp;query=Barbearia+Rubaiyat+Dionysia+Osasco&amp;query_place_id=ChIJD3a-dX__zpQRd_CeQy2p1AA" target="_blank" rel="noopener" style="--x:33.3%;--y:32.4%" aria-label="Dionysia no Google Maps">Dionysia</a>
+            <a class="osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">Mapa © OpenStreetMap</a>
+          </div>
         </section>
         <section class="end" id="final">
           <div class="sign"><div data-word><img src="%BASE_URL%logo.svg" width="1050" height="303" alt="Rubaiyat." /></div><p>Osasco barbershop</p></div>
-          <p class="acts"><a class="btn is-main" href="#unidades" data-agendar>Agendar horário</a></p>
+          <p class="acts"><a class="btn is-main" href="#unidades" data-agendar>Agendar horário</a><a class="btn" href="https://www.instagram.com/rubaiyatbarbearia/" target="_blank" rel="noopener"><svg class="ic" aria-hidden="true"><use href="#ic-insta" /></svg>Instagram</a><a class="btn" href="#unidades"><svg class="ic" aria-hidden="true"><use href="#ic-mapa" /></svg>Mapa</a></p>
           <footer>
             <span>Barbearia Rubaiyat, Osasco</span>
             <a href="https://www.tiktok.com/@barbeariarubaiyat" target="_blank" rel="noopener">TikTok</a>
@@ -167,7 +183,7 @@
       <ul class="rows">
         <li><a href="https://sites.appbarber.com.br/barbeariarubaiy-h9vl" target="_blank" rel="noopener"><b>Salém Bechara</b><span>Rua Salém Bechara, 88, Bela Vista</span><i>Agendar</i></a></li>
         <li><a href="https://sites.appbarber.com.br/barbeariarubaiy-vpyn" target="_blank" rel="noopener"><b>Santo Antônio</b><span>Avenida Santo Antônio, 1486, Vila Osasco</span><i>Agendar</i></a></li>
-        <li><a href="https://sites.appbarber.com.br/agendamento/barbeariarubaiy-wtde" target="_blank" rel="noopener"><b>Dionysia</b><span>Avenida Dionysia Alves Barreto, 500, loja 8</span><i>Agendar</i></a></li>
+        <li><a href="https://sites.appbarber.com.br/agendamento/barbeariarubaiy-wtde" target="_blank" rel="noopener"><b>Dionysia</b><span>Avenida Dionysia Alves Barreto, 350, Vila Osasco</span><i>Agendar</i></a></li>
       </ul>
       <p>Segunda a sexta, das 9h às 20h. Sábado, das 8h às 18h.</p>
     </dialog>

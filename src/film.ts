@@ -11,6 +11,7 @@
 import { play, view, type Disc, type Film, type Stage } from './stage';
 import type { Frame, Item, Mat, V3 } from './scene';
 import { FIO, HEEL, TIP, WORD } from './shapes';
+import mapa from './mapa.json';
 import { PI, add, apply, lin, max, min, mix, mix3, mul, ramp, rot, sin, turnZ } from './math';
 
 const PHOTOS = ['toalha', 'navalha', 'corte'];
@@ -23,13 +24,20 @@ function razor(f: Frame, c: V3, s: number, m: Mat, phi: number, o: Partial<Item>
 }
 const turnX = (a: number): Mat => rot(0, a);
 
-let spots: Disc[] = [], sign = { x: 0, y: 0, w: 1 }, hot = -1;
+let place: Disc & { h: number } = { x: 0, y: 0, r: 1, h: 1 }, pins: HTMLElement[] = [], halves: number[] = [], sign = { x: 0, y: 0, w: 1 }, hot = -1, lastHot = 0, heat = 0;
 
 /** onde a navalha descansa na abertura */
 function rest(S: Stage): Disc {
   if (S.wide) return { x: 0.71 * S.w, y: 0.5 * S.h, r: min(0.24 * S.w, 0.42 * S.h) };
   const top = min(S.foot(0), S.h * 0.7), free = S.h - top;
   return { x: 0.5 * S.w, y: top + free * 0.5, r: min(0.44 * S.w, free * 0.5) };
+}
+
+/** as ruas só aparecem no fim: carregam quando a pessoa já passou da metade */
+let asked = false;
+async function streets(S: Stage) {
+  if (asked) return; asked = true;
+  try { S.scene.setMap(await createImageBitmap(await (await fetch(`${import.meta.env.BASE_URL}img/mapa.webp`)).blob())); } catch { asked = false; }
 }
 
 const film: Film = {
@@ -42,11 +50,11 @@ const film: Film = {
   },
   measure(S) {
     const clear = (s: string) => document.querySelector<HTMLElement>(s);
-    spots = [...document.querySelectorAll('[data-dot]')].map((e) => S.disc(e));
+    const b = clear('[data-mapa]')!.getBoundingClientRect(); place = { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2, h: b.height }; pins = [...document.querySelectorAll<HTMLElement>('[data-pino]')]; halves = pins.map((p) => p.offsetWidth / 2 + 10);
     const e = clear('[data-word]'); if (e) { const r = e.getBoundingClientRect(); sign = { x: r.left, y: r.bottom, w: r.width }; }
   },
   write(S, atEnd) {
-    const st = document.documentElement.style, q = S.q, u = atEnd ? ramp(q, 0.3, 0.36) * (1 - ramp(q, 0.6, 0.66)) : 0, e = atEnd ? ramp(q, 0.84, 0.93) : 0;
+    const st = document.documentElement.style, q = S.q, u = atEnd ? ramp(q, 0.28, 0.34) * (1 - ramp(q, 0.6, 0.66)) : 0, e = atEnd ? ramp(q, 0.84, 0.93) : 0;
     st.setProperty('--units', u.toFixed(3)); st.setProperty('--end', e.toFixed(3));
     const U = document.querySelector<HTMLElement>('.units')!, E = document.querySelector<HTMLElement>('.end')!;
     U.style.visibility = u > 0.01 ? 'visible' : 'hidden'; U.inert = u < 0.5; E.style.visibility = e > 0.01 ? 'visible' : 'hidden'; E.inert = e < 0.5;
@@ -55,6 +63,7 @@ const film: Film = {
 
   compose(S) {
     const { w, h, wide, x, t } = S, { f, at, wr, px } = view(S), D = rest(S), look = S.mx * 0.4, nod = S.my * 0.25;
+    if (x > 1.5) streets(S);
     f.env = [S.mx * 0.55 + x * 0.5 + 0.06 * sin(t * 0.35) + 0.22 * (1 - ramp(x, 0.5, 1)), S.my * 0.3];
 
     /* ---------- a foto ---------- */
@@ -114,18 +123,30 @@ const film: Film = {
   },
 
   last(S) {
-    const { w, h, q, t } = S, { f, at, wr } = view(S), look = S.mx * 0.35, nod = S.my * 0.22;
+    const { w, h, q, t } = S, { f, at, wr, px } = view(S), look = S.mx * 0.35, nod = S.my * 0.22;
+    streets(S);
     // no fim a luz desce sobre a frente das letras, em diagonal, como na fachada
     const down = ramp(q, 0.70, 0.95); f.env = [S.mx * 0.7 + mix(0.5 * sin(q * 5), -0.30 + 0.16 * sin(t * 0.28), down), S.my * 0.4 + mix(0.12, 0.585, down) + 0.035 * sin(t * 0.21)]; f.box = [0, 0, w, h]; f.steam = 0.10;
     const H = sign.w / WORD.w, fly = (i: number) => ramp(q, 0.62 + i * 0.02, 0.76 + i * 0.02), up = ramp(q, 0.68, 0.88);
     const [x0, y0, x1, y1] = WORD.dot, end = { x: sign.x + ((x0 + x1) / 2) * H, y: sign.y - ((y0 + y1) / 2) * H, s: (x1 - x0) * H };
     const tilt = rot(look * 0.35, nod * 0.35);
-    spots.forEach((d, i) => {
-      const a = ramp(q, 0.12 + i * 0.04, 0.30 + i * 0.03), b = fly(i), boss = i === 2; if (a <= 0) return;
-      const size = mix(d.r * 2 * (hot === i ? 1.14 : 1), end.s, b) * (boss ? 1 : 1 - ramp(q, 0.75 + i * 0.02, 0.79 + i * 0.02)); if (size < 0.5) return;
-      const p0 = at(d.x, d.y - (1 - a) * h * 0.9), p1 = at(end.x, end.y), c = mix3(p0, p1, b); c[1] += sin(b * PI) * wr(h * 0.10);
-      const spin = (1 - b) * (0.55 + 0.25 * sin(t * 0.5 + i) + (1 - a) * 3) + b * 0, m = mul(tilt, mul(rot(spin, 0.34 * (1 - b)), turnZ((1 - a) * 1.2)));
-      f.items.push({ mesh: 'dot', c, s: wr(size), m });
+
+    /* o mapa: uma placa deitada; a escala põe as três unidades dentro do lugar reservado */
+    const flat = S.wide ? -0.86 : -0.72, on = ramp(q, 0.14, 0.28) * (1 - ramp(q, 0.60, 0.68)), A = mapa.w / 2, pts = mapa.unidades.map(([x, y]) => [x / A, y / A]);
+    const M = mul(rot(look * 0.22 + (S.wide ? -0.16 : 0), flat + nod * 0.4), turnZ(S.wide ? 0.06 : 0)), mid: V3 = [(pts[0][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2, 0];
+    const size = min(place.r * (S.wide ? 1.86 : 1.9), place.h * (S.wide ? 1.9 : 2.2)), K = wr(size), o = at(place.x, place.y + (S.wide ? 0 : 16)), off = apply(M, mid.map((v) => v * K) as V3), C: V3 = [o[0] - off[0], o[1] - off[1], o[2] - off[2]];
+    heat += ((hot >= 0 ? 1 : 0) - heat) * 0.12; if (hot >= 0) lastHot = hot;
+    f.map = { c: C, s: K, m: M, on, hot: [pts[lastHot][0], pts[lastHot][1], heat], keep: S.wide ? [place.x - place.r - 60, -999, 9999, 170] : [-999, place.y - place.h / 2 - 8, place.y + place.h / 2 + 12, 34] };
+    const side = size * (S.wide ? 0.066 : 0.074);
+    pts.forEach(([gx, gy], i) => {
+      const a = ramp(q, 0.20 + i * 0.035, 0.34 + i * 0.035), b = fly(i), boss = i === 2, lift = i === lastHot ? heat : 0;
+      const p0 = add(C, apply(M, [gx * K, gy * K, wr(side) * (0.42 + 0.35 * lift) + (1 - a) ** 2 * wr(h * 1.1)]));
+      const pin = pins[i]; if (pin) { const t0 = px(add(C, apply(M, [gx * K, gy * K, wr(side) * (1.0 + 0.35 * lift)]))); pin.style.transform = `translate(${(max(halves[i], min(w - halves[i], t0[0])) - place.x + place.r).toFixed(1)}px, ${(t0[1] - side * 0.5 - place.y + place.h / 2).toFixed(1)}px)`; pin.style.opacity = (ramp(q, 0.33 + i * 0.03, 0.38 + i * 0.03) * (1 - ramp(q, 0.58, 0.62)) * (place.h > 170 ? 1 : 0)).toFixed(3); pin.style.visibility = place.h > 170 ? '' : 'hidden'; }
+      if (a <= 0) return;
+      const px1 = mix(side, end.s, b) * (boss ? 1 : 1 - ramp(q, 0.75 + i * 0.02, 0.79 + i * 0.02)); if (px1 < 0.5) return;
+      const p1 = at(end.x, end.y), c = mix3(p0, p1, b); c[1] += sin(b * PI) * wr(h * 0.10);
+      const turn = (1 - b) * ((1 - a) * 2.6 + (S.wide ? 0.06 : 0) + lift * 0.5), m = mul(mul(tilt, rot((1 - b) * (S.wide ? -0.16 : 0), mix(flat, 0, b))), turnZ(turn));
+      f.items.push({ mesh: 'dot', c, s: wr(px1), m, lit: mix(1.45, 1, b) + 0.35 * lift });
     });
     if (up > 0) { // o letreiro se levanta, como na fachada
       const c = at(sign.x, sign.y), m = mul(tilt, rot(0, (1 - up) * -1.5)), off = at(sign.x, sign.y + (1 - up) * h * 0.16);
@@ -135,5 +156,5 @@ const film: Film = {
   },
 };
 
-document.querySelectorAll<HTMLElement>('.units li').forEach((li, i) => { li.addEventListener('pointerenter', () => { hot = i; }); li.addEventListener('pointerleave', () => { hot = -1; }); });
+document.querySelectorAll<HTMLElement>('.units li, [data-pino]').forEach((e, i) => { for (const on of ['pointerenter', 'focusin']) e.addEventListener(on, () => { hot = i % 3; }); for (const off of ['pointerleave', 'focusout']) e.addEventListener(off, () => { hot = -1; }); });
 export const startFilm = () => play(film);

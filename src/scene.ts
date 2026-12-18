@@ -2,6 +2,7 @@
    as peças em metal na frente. Não sabe da história: film.ts move tudo. */
 import { blade, dot, handle, pins, word, type Geo } from './shapes';
 import logo from './logo.json';
+import mapa from './mapa.json';
 
 export type V3 = [number, number, number];
 /** 3×3, colunas = eixos da peça no mundo */
@@ -20,6 +21,8 @@ export interface Frame {
   items: Item[];
   /** a foto que o aço reflete */
   mirror?: number;
+  /** a placa com as ruas: centro, meia largura, pose, presença e a unidade apontada (x, y, força) */
+  map?: { c: V3; s: number; m: Mat; on: number; hot: V3; /** some antes dos textos: esquerda, alto, baixo, suavidade (px) */ keep: [number, number, number, number] };
 }
 
 const VS_FULL = `#version 300 es
@@ -143,7 +146,36 @@ void main(){
   o = vec4(mix(c, vec3(0.953, 0.925, 0.882), uFill), 1.0);
 }`;
 
-export interface Scene { canvas: HTMLCanvasElement; ready: boolean; resize(w: number, h: number, dpr: number): void; setPhoto(i: number, src: ImageBitmap): void; draw(f: Frame): void; onLost(cb: () => void): void }
+const VS_MAP = `#version 300 es
+precision highp float;
+uniform vec2 uView, uCenter; uniform float uFocal, uCz, uS, uRatio; uniform vec3 uC; uniform mat3 uM;
+out vec2 vQ; out vec3 vW;
+void main(){
+  vec2 q = vec2(gl_VertexID % 2 == 0 ? -1.0 : 1.0, gl_VertexID < 2 ? -1.0 : 1.0); vQ = q;
+  vW = uC + uM * (vec3(q.x, q.y * uRatio, 0.0) * uS);
+  float w = uCz - vW.z;
+  gl_Position = vec4((uFocal * vW.x + (uCenter.x - uView.x * 0.5) * w) / (uView.x * 0.5), (uFocal * vW.y + (uView.y * 0.5 - uCenter.y) * w) / (uView.y * 0.5), w * 1.0004 - 0.02, w);
+}`;
+/* as ruas gravadas numa placa escura; a borda some no fundo */
+const FS_MAP = `#version 300 es
+precision highp float;
+in vec2 vQ; in vec3 vW;
+uniform sampler2D uTex; uniform float uOn, uRatio, uT; uniform vec3 uHot; uniform vec2 uPts[3]; uniform vec4 uKeep; uniform vec2 uPx;
+out vec4 o;
+void main(){
+  float road = texture(uTex, vec2(vQ.x * 0.5 + 0.5, 0.5 - vQ.y * 0.5)).r;
+  vec2 e = abs(vQ); float edge = (1.0 - smoothstep(0.62, 1.0, e.x)) * (1.0 - smoothstep(0.58, 1.0, e.y));
+  vec2 p = vec2(vQ.x, vQ.y * uRatio); float glow = 0.0, foot = 0.0;
+  for (int i = 0; i < 3; i++) { float d = distance(p, uPts[i]); glow += exp(-d * d * 42.0); foot += exp(-d * d * 900.0); }
+  float near = exp(-dot(p - uHot.xy, p - uHot.xy) * 26.0) * uHot.z;
+  vec3 c = vec3(1.0, 0.955, 0.895) * pow(road, 1.35) * (0.30 + 0.42 * glow + 0.60 * near) + vec3(0.050, 0.047, 0.043) * (0.5 + 1.3 * near);
+  c *= 1.0 - 0.8 * min(1.0, foot);
+  vec2 s = vec2(gl_FragCoord.x * uPx.x, uPx.y - gl_FragCoord.y * uPx.x);
+  edge *= smoothstep(uKeep.x, uKeep.x + uKeep.w, s.x) * smoothstep(uKeep.y, uKeep.y + uKeep.w, s.y) * (1.0 - smoothstep(uKeep.z - uKeep.w, uKeep.z, s.y));
+  float a = edge * uOn; o = vec4(pow(c, vec3(0.86)) * a, a);
+}`;
+
+export interface Scene { canvas: HTMLCanvasElement; ready: boolean; resize(w: number, h: number, dpr: number): void; setPhoto(i: number, src: ImageBitmap): void; setMap(src: ImageBitmap): void; draw(f: Frame): void; onLost(cb: () => void): void }
 
 export function createScene(canvas: HTMLCanvasElement, low: boolean, force: boolean): Scene | null {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !force });
@@ -167,7 +199,7 @@ export function createScene(canvas: HTMLCanvasElement, low: boolean, force: bool
   };
   const tex = (unit: number, repeat: boolean) => { const t = gl.createTexture()!; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); const w = repeat ? gl.REPEAT : gl.CLAMP_TO_EDGE; gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); return t; };
 
-  let back: Prog, metal: Prog, dpr = 1, dead = false;
+  let back: Prog, metal: Prog, plate: Prog, streets: WebGLTexture | undefined, dpr = 1, dead = false;
   const M = {} as Record<Piece, Mesh>, none = gl.createVertexArray(), photos: { t: WebGLTexture; w: number; h: number }[] = [], lost: (() => void)[] = [];
   const fail = () => { if (!dead) { dead = true; lost.forEach((f) => f()); } };
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); fail(); });
@@ -177,13 +209,14 @@ export function createScene(canvas: HTMLCanvasElement, low: boolean, force: bool
     canvas, ready: false,
     resize(w, h, s) { dpr = s; canvas.width = Math.max(1, Math.round(w * s)); canvas.height = Math.max(1, Math.round(h * s)); },
     setPhoto(i, src) { if (dead) return; const t = tex(0, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); photos[i] = { t, w: src.width, h: src.height }; },
+    setMap(src) { if (dead) return; streets = tex(0, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); gl.generateMipmap(gl.TEXTURE_2D); const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8); },
     draw, onLost(cb) { lost.push(cb); },
   };
 
   /* uma tarefa por quadro, para a página nunca travar enquanto a cena é feita */
   let noise: WebGLTexture, mark: WebGLTexture;
   const jobs: (() => boolean | void)[] = [
-    () => { back = program(VS_FULL, FS_BACK); metal = program(VS, FS); },
+    () => { back = program(VS_FULL, FS_BACK); metal = program(VS, FS); plate = program(VS_MAP, FS_MAP); },
     () => { M.blade = mesh(blade(low ? 150 : 280, low ? 20 : 34)); },
     () => { M.handle = mesh(handle(low ? 70 : 120, low ? 22 : 34)); M.pins = mesh(pins()); },
     () => { M.word = mesh(word()); M.dot = mesh(dot()); },
@@ -200,7 +233,7 @@ export function createScene(canvas: HTMLCanvasElement, low: boolean, force: bool
       mark = tex(0, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
     },
     () => {
-      const all = [back, metal]; if (par && !all.every((x) => gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR))) return true;
+      const all = [back, metal, plate]; if (par && !all.every((x) => gl.getProgramParameter(x.p, par.COMPLETION_STATUS_KHR))) return true;
       const bad = all.find((x) => !gl.getProgramParameter(x.p, gl.LINK_STATUS)); if (!bad) return;
       for (const s of gl.getAttachedShaders(bad.p) || []) { const log = gl.getShaderInfoLog(s); if (log) console.warn('cena:', log); } fail();
     },
@@ -221,6 +254,13 @@ export function createScene(canvas: HTMLCanvasElement, low: boolean, force: bool
     }
     g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, noise); g.uniform1i(back.u('uNoise'), 2);
     g.drawArrays(g.TRIANGLES, 0, 3);
+    if (f.map && streets && f.map.on > 0.003) {
+      const q = f.map; g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.useProgram(plate.p);
+      g.uniform2f(plate.u('uView'), f.w, f.h); g.uniform2f(plate.u('uCenter'), f.cx, f.cy); g.uniform1f(plate.u('uFocal'), f.focal); g.uniform1f(plate.u('uCz'), f.cz);
+      g.uniform3fv(plate.u('uC'), q.c); g.uniform1f(plate.u('uS'), q.s); g.uniformMatrix3fv(plate.u('uM'), false, q.m); g.uniform1f(plate.u('uRatio'), mapa.h / mapa.w); g.uniform1f(plate.u('uOn'), q.on); g.uniform3fv(plate.u('uHot'), q.hot); g.uniform4fv(plate.u('uKeep'), q.keep); g.uniform2f(plate.u('uPx'), 1 / dpr, f.h);
+      g.uniform2fv(plate.u('uPts'), mapa.unidades.flatMap(([x, y]) => [x / (mapa.w / 2), y / (mapa.w / 2)]));
+      g.activeTexture(g.TEXTURE5); g.bindTexture(g.TEXTURE_2D, streets); g.uniform1i(plate.u('uTex'), 5); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); g.disable(g.BLEND);
+    }
     if (!f.items.length) return;
     g.enable(g.DEPTH_TEST); g.useProgram(metal.p);
     g.uniform2f(metal.u('uView'), f.w, f.h); g.uniform2f(metal.u('uCenter'), f.cx, f.cy); g.uniform1f(metal.u('uFocal'), f.focal); g.uniform1f(metal.u('uCz'), f.cz); g.uniform2f(metal.u('uEnv'), f.env[0], f.env[1]); g.uniform1f(metal.u('uWarm'), f.warm);
