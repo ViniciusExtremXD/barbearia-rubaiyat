@@ -84,7 +84,7 @@ const film: Film = {
       const cx = p0[0] - nx * 9, want = first ? 1 : -1; // o lado já cortado
       if ((wide ? nx : ny) * want < 0) { nx = -nx; ny = -ny; }
       void cx; f.cut = [nx, ny, -(nx * p0[0] + ny * p0[1])];
-    } else f.cut = [0, 0, x < 2 ? -1 : 1];
+    } else f.cut = [0, 0, x < 2 ? -1e4 : 1e4];
     if (first) f.b = { tex: 1, focus: wide ? [0.62, 0.55] : [0.6, 0.52], zoom: slow(2), on: ramp(x, 1.8, 1.82) };
     else { f.a = { tex: 1, focus: wide ? [0.62, 0.55] : [0.6, 0.52], zoom: slow(2), on: 1 }; f.b = { tex: 2, focus: wide ? [0.66, 0.36] : [0.62, 0.36], zoom: slow(3), on: gone }; }
     if (x > 4) f.a!.on = 0;

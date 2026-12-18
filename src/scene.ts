@@ -66,6 +66,7 @@ void main(){
     s *= mix(0.22, 1.0, smoothstep(uBox.y - uFade.y * 0.2, uBox.y + uFade.y, p.y + 1.0)); // não cobre o texto, no celular
     c += (vec3(0.86, 0.83, 0.79) - c) * s * uSteam * 0.82;
   }
+  c *= mix(0.24, 1.0, smoothstep(10.0, 150.0, p.y)); // o menu se lê sobre qualquer foto
   c = mix(c, vec3(0.953, 0.925, 0.882), uDay);
   o = vec4(c + (h(gl_FragCoord.xy) - 0.5) * 0.012, 1.0);
 }`;
