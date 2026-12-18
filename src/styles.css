@@ -1,5 +1,8 @@
 /* Barbearia Rubaiyat. Preto, creme e aço: as cores do letreiro e do logo.
    Sem html.is-live é uma página comum, empilhada e legível. */
+@font-face { font-family: Anton; src: url("/fonts/anton.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: "Bodoni Moda"; src: url("/fonts/bodoni.woff2") format("woff2"); font-style: italic; font-weight: 400 900; font-display: swap; }
+@font-face { font-family: Montserrat; src: url("/fonts/montserrat.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 84px; background: #0a0a09; }
