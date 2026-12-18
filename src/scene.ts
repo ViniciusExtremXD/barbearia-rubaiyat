@@ -1,13 +1,13 @@
 /* A cena, em WebGL2 puro: a foto no fundo (com o vapor e o corte da navalha) e
    as peças em metal na frente. Não sabe da história: film.ts move tudo. */
-import { blade, dot, handle, pins, word, type Geo } from './shapes';
+import { blade, dot, grade, handle, pins, star, word, type Geo } from './shapes';
 import logo from './logo.json';
 import mapa from './mapa.json';
 
 export type V3 = [number, number, number];
 /** 3×3, colunas = eixos da peça no mundo */
 export type Mat = number[];
-export type Piece = 'blade' | 'handle' | 'pins' | 'word' | 'dot';
+export type Piece = 'blade' | 'handle' | 'pins' | 'word' | 'dot' | 'grade' | 'star';
 export interface Item { mesh: Piece; c: V3; s: number; m: Mat; /** 0 … 1: vira luz, para entrar no claro */ fill?: number; /** brilho da luz na peça */ lit?: number }
 export interface Photo { tex: number; /** ponto da foto que fica no centro, 0–1 */ focus: [number, number]; zoom: number; on: number }
 export interface Frame {
@@ -220,6 +220,7 @@ export function createScene(canvas: HTMLCanvasElement, low: boolean, force: bool
     () => { M.blade = mesh(blade(low ? 150 : 280, low ? 20 : 34)); },
     () => { M.handle = mesh(handle(low ? 70 : 120, low ? 22 : 34)); M.pins = mesh(pins()); },
     () => { M.word = mesh(word()); M.dot = mesh(dot()); },
+    () => { M.grade = mesh(grade()); M.star = mesh(star()); },
     () => { // ruído macio e sem emenda, para o vapor
       const N = 256, a = new Float32Array(N * N), d = new Uint8Array(N * N * 4); let amp = 0.5;
       for (let c = 4; c <= 64; c *= 2, amp *= 0.55) { const g = Array.from({ length: c * c }, () => Math.random()); const s = (x: number) => x * x * (3 - 2 * x); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = (x / N) * c, v = (y / N) * c, i = Math.floor(u), j = Math.floor(v), fu = s(u - i), fv = s(v - j), i1 = (i + 1) % c, j1 = (j + 1) % c; a[y * N + x] += amp * ((g[j * c + i] * (1 - fu) + g[j * c + i1] * fu) * (1 - fv) + (g[j1 * c + i] * (1 - fu) + g[j1 * c + i1] * fu) * fv); } }

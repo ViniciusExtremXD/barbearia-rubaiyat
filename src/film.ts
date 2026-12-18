@@ -5,12 +5,13 @@
      1  a toalha   vapor; a foto aparece por trás dele
      2  a navalha  a lâmina atravessa a tela e o que ela corta vira a próxima foto
      3  o corte    ela vira e passa de novo, para o outro lado
-     4  (fim)      o espelho da lâmina enche a tela: claro
+     4  a nota     o 5,0 do Google se levanta em aço, e as estrelas entram uma a uma
+     5  (fim)      o espelho da lâmina enche a tela: claro
      final         três pontos, as três unidades, viram o ponto do letreiro
    ========================================================================= */
 import { play, view, type Disc, type Film, type Stage } from './stage';
 import type { Frame, Item, Mat, V3 } from './scene';
-import { FIO, HEEL, TIP, WORD } from './shapes';
+import { FIO, HEEL, NOTA, TIP, WORD } from './shapes';
 import mapa from './mapa.json';
 import { PI, add, apply, lin, max, min, mix, mix3, mul, ramp, rot, sin, turnZ } from './math';
 
@@ -64,15 +65,17 @@ const film: Film = {
   compose(S) {
     const { w, h, wide, x, t } = S, { f, at, wr, px } = view(S), D = rest(S), look = S.mx * 0.4, nod = S.my * 0.25;
     if (x > 1.5) streets(S);
-    f.env = [S.mx * 0.55 + x * 0.5 + 0.06 * sin(t * 0.35) + 0.22 * (1 - ramp(x, 0.5, 1)), S.my * 0.3];
+    // na cena da nota a luz desce sobre a frente dos números, como no letreiro
+    const shine = ramp(x, 3.86, 4.0) * (1 - ramp(x, 4.82, 4.96)), sweep = ramp(x, 3.98, 4.36);
+    f.env = [mix(S.mx * 0.55 + (x - ramp(x, 4, 5)) * 0.5 + 0.06 * sin(t * 0.35) + 0.22 * (1 - ramp(x, 0.5, 1)), S.mx * 0.7 + mix(0.7, -0.30 + 0.16 * sin(t * 0.28), sweep), shine), mix(S.my * 0.3, S.my * 0.4 + mix(0.12, wide ? 0.62 : 0.79, sweep) + 0.035 * sin(t * 0.21), shine)];
 
     /* ---------- a foto ---------- */
-    const i0 = Math.min(3, Math.floor(x)), foot = mix(S.foot(i0), S.foot(i0 + 1), ramp(x, i0 + 0.8, i0 + 1.1)), top = wide ? 0 : min(foot - h * 0.11, h * 0.3);
+    const i0 = Math.min(4, Math.floor(x)), foot = mix(S.foot(i0), S.foot(i0 + 1), ramp(x, i0 + 0.8, i0 + 1.1)), top = wide ? 0 : min(foot - h * 0.11, h * 0.3);
     f.box = wide ? [w * 0.485, 0, w, h] : [0, top, w, h];
     f.fade = wide ? [w * 0.15, 1, 1, 1] : [1, h * 0.27, 1, 1];
-    const come = ramp(x, 0.86, 1.2), gone = 1 - ramp(x, 4.02, 4.3), slow = (a: number) => 1.1 - 0.1 * lin(x, a - 0.2, a + 1);
+    const come = ramp(x, 0.86, 1.2), gone = 1 - ramp(x, 3.84, 4.06), slow = (a: number) => 1.1 - 0.1 * lin(x, a - 0.2, a + 1);
     f.a = { tex: 0, focus: wide ? [0.5, 0.5] : [0.5, 0.46], zoom: slow(1), on: come };
-    f.steam = (0.16 * ramp(x, 0.2, 0.8) + 0.9 * ramp(x, 0.8, 1.06) - 0.55 * ramp(x, 1.2, 1.7)) * (1 - ramp(x, 1.86, 2.2)) + 0.10 * (1 - ramp(x, 0.1, 0.8));
+    f.steam = (0.16 * ramp(x, 0.2, 0.8) + 0.9 * ramp(x, 0.8, 1.06) - 0.55 * ramp(x, 1.2, 1.7)) * (1 - ramp(x, 1.86, 2.2)) + 0.10 * (1 - ramp(x, 0.1, 0.8)) + 0.12 * shine;
     f.warm = 0.9 * come * gone * (1 - 0.5 * ramp(x, 3.9, 4.2)); f.mirror = x < 2 ? 0 : x < 3.05 ? 1 : 2;
 
     /* ---------- a passada: pos = onde está o fio, side = para onde ele aponta ---------- */
@@ -96,7 +99,7 @@ const film: Film = {
     } else f.cut = [0, 0, x < 2 ? -1e4 : 1e4];
     if (first) f.b = { tex: 1, focus: wide ? [0.62, 0.55] : [0.6, 0.52], zoom: slow(2), on: ramp(x, 1.8, 1.82) };
     else { f.a = { tex: 1, focus: wide ? [0.62, 0.55] : [0.6, 0.52], zoom: slow(2), on: 1 }; f.b = { tex: 2, focus: wide ? [0.66, 0.36] : [0.62, 0.36], zoom: slow(3), on: gone }; }
-    if (x > 4) f.a!.on = 0;
+    if (x > 3.4) f.a!.on = 0;
 
     /* ---------- a abertura: ela flutua, e desce quando o vapor sobe ---------- */
     const leave = ramp(x, 0.74, 1.1);
@@ -107,8 +110,22 @@ const film: Film = {
       razor(f, [c0[0] + wr(leave * 0.12 * w), c0[1], c0[2]], k, m, open);
     }
 
+    /* ---------- a nota: 5,0 em aço, e as estrelas ---------- */
+    const rise = ramp(x, 3.94, 4.22), fall = ramp(x, 4.84, 5.06);
+    if (rise > 0 && fall < 1) {
+      const head = S.foot(4), room = h - head, H = wide ? min(0.48 * h, 0.40 * w) : min(room * 0.58, (0.78 * w) / NOTA.w), X = wide ? 0.735 * w : 0.5 * w, Y = wide ? 0.45 * h : head + room * 0.41;
+      const yaw = look * 0.9 - (wide ? 0.26 : 0.16) + 0.05 * sin(t * 0.4), tilt = nod * 0.6, lit = (1 - fall) * (0.1 + 0.95 * ramp(rise, 0.2, 1)), z = -1.6 * fall;
+      const base = at(X, Y, z), m = rot(yaw, tilt - (1 - rise) * 1.5 + fall * 1.2);
+      f.items.push({ mesh: 'grade', c: add(base, [0, -wr((1 - rise) * h * 0.2), 0]), s: wr(H), m, lit });
+      for (let i = 0; i < 5; i++) {
+        const a = ramp(x, 4.10 + i * 0.03, 4.24 + i * 0.03); if (a <= 0) continue;
+        const turn = rot(yaw, tilt + fall * 1.2), p = apply(turn, [wr(H * 0.225) * (i - 2), -wr(H * 0.76) - wr(h * 0.12) * (1 - a), 0]);
+        f.items.push({ mesh: 'star', c: add(base, p), s: wr(H * 0.092) * (0.4 + 0.6 * a), m: mul(turn, rot((1 - a) * 4.2)), lit: lit * a * 1.7, fill: 0.34 * lit * a });
+      }
+    }
+
     /* ---------- o espelho: a face da lâmina vira para a câmera e enche a tela ---------- */
-    const into = lin(x, 3.86, 4.78);
+    const into = lin(x, 4.86, 5.78);
     if (into > 0) {
       // a câmera mira o nome gravado: ele cresce até caber na tela, e aí passa por ela
       const a = ramp(into, 0, 0.46), near = ramp(into, 0.30, 0.70), past = ramp(into, 0.70, 1) ** 1.4, z = 0.3 * near + 0.7 * past;
@@ -118,7 +135,7 @@ const film: Film = {
       razor(f, [c[0] - mid[0], c[1] - mid[1], c[2] - mid[2]], k, m, PI, { fill: ramp(into, 0.74, 0.97), lit: 1 + 0.5 * z });
       f.day = into >= 1 ? 1 : 0; if (into >= 1) f.items = [];
     }
-    if (x > 4.78) { f.day = 1; f.items = []; f.a = f.b = undefined; }
+    if (x > 5.78) { f.day = 1; f.items = []; f.a = f.b = undefined; }
     return f;
   },
 
@@ -134,7 +151,7 @@ const film: Film = {
     /* o mapa: uma placa deitada; a escala põe as três unidades dentro do lugar reservado */
     const flat = S.wide ? -0.86 : -0.72, on = ramp(q, 0.14, 0.28) * (1 - ramp(q, 0.60, 0.68)), A = mapa.w / 2, pts = mapa.unidades.map(([x, y]) => [x / A, y / A]);
     const M = mul(rot(look * 0.22 + (S.wide ? -0.16 : 0), flat + nod * 0.4), turnZ(S.wide ? 0.06 : 0)), mid: V3 = [(pts[0][0] + pts[2][0]) / 2, (pts[1][1] + pts[2][1]) / 2, 0];
-    const size = min(place.r * (S.wide ? 1.86 : 1.9), place.h * (S.wide ? 1.9 : 2.2)), K = wr(size), o = at(place.x, place.y + (S.wide ? 0 : 16)), off = apply(M, mid.map((v) => v * K) as V3), C: V3 = [o[0] - off[0], o[1] - off[1], o[2] - off[2]];
+    const size = min(place.r * (S.wide ? 1.86 : 1.9), place.h * (S.wide ? 1.9 : 2.2)), K = wr(size), o = at(place.x, place.y + (S.wide ? 0 : 24)), off = apply(M, mid.map((v) => v * K) as V3), C: V3 = [o[0] - off[0], o[1] - off[1], o[2] - off[2]];
     heat += ((hot >= 0 ? 1 : 0) - heat) * 0.12; if (hot >= 0) lastHot = hot;
     f.map = { c: C, s: K, m: M, on, hot: [pts[lastHot][0], pts[lastHot][1], heat], keep: S.wide ? [place.x - place.r - 60, -999, 9999, 170] : [-999, place.y - place.h / 2 - 8, place.y + place.h / 2 + 12, 34] };
     const side = size * (S.wide ? 0.066 : 0.074);

@@ -56,7 +56,7 @@ export function play(film: Film): boolean {
     S.w = innerWidth; S.h = scene.canvas.clientHeight || innerHeight; S.wide = S.w > 860;
     reel.style.height = `${((sum(lens[S.wide ? 0 : 1]) + 1) * S.h).toFixed(0)}px`;
     R.yFilm = reel.offsetHeight; R.yLast = last.offsetTop; R.hLast = last.offsetHeight;
-    for (const c of chapters) { const keep = c.el.style.transform; c.el.style.transform = ''; const e = [...c.el.children].filter((k) => !k.matches('picture')).pop(); c.foot = e ? e.getBoundingClientRect().bottom : 0; c.el.style.transform = keep; }
+    for (const c of chapters) { const keep = c.el.style.transform; c.el.style.transform = ''; const e = [...c.el.children].filter((k) => !k.matches('picture') && k.getClientRects().length).pop(); c.foot = e ? e.getBoundingClientRect().bottom : 0; c.el.style.transform = keep; }
     film.measure?.(S);
     const O = film.rest(S); root.style.setProperty('--ox', `${O.x}px`); root.style.setProperty('--oy', `${O.y}px`); root.style.setProperty('--or', `${O.r}px`);
   }

@@ -1,9 +1,11 @@
 import { startFilm } from './film';
 
-/* agendar: a pergunta é só em qual unidade */
-const book = document.querySelector<HTMLDialogElement>('.book')!;
-document.querySelectorAll('[data-agendar]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); book.showModal(); }));
-book.addEventListener('click', (e) => { const t = e.target as Element; if (t === book || t.closest('[data-fechar], a')) book.close(); });
+/* duas perguntas, o mesmo formato: em qual unidade agendar, e qual unidade avaliar */
+for (const [ask, dialog] of [['[data-agendar]', '#agendar'], ['[data-avaliar]', '#avaliar']]) {
+  const box = document.querySelector<HTMLDialogElement>(dialog)!;
+  document.querySelectorAll(ask).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); box.showModal(); }));
+  box.addEventListener('click', (e) => { const t = e.target as Element; if (t === box || t.closest('[data-fechar], a')) box.close(); });
+}
 
 /* o filme entra depois que a página parada já está na tela; quem prefere sem
    movimento desliga no rodapé, e a escolha fica guardada */

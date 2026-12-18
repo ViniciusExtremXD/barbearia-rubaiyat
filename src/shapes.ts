@@ -2,6 +2,7 @@
    Unidade: o raio de ação da navalha. x vai do eixo para a ponta, y para as costas da lâmina. */
 import earcut from 'earcut';
 import logo from './logo.json';
+import nota from './nota.json';
 
 export interface Geo { v: Float32Array; n: Float32Array; idx: Uint32Array }
 type P3 = [number, number, number];
@@ -121,3 +122,7 @@ export const WORD = { w: logo.w, dot: logo.dot as [number, number, number, numbe
 export const word = (): Geo => join(...(logo.word as unknown as Ring[][]).map((p) => extrude(p, 0.17, 0.011)));
 /** o ponto: um cubo de lado 1, com chanfro, no centro */
 export const dot = (): Geo => { const w = logo.dot[2] - logo.dot[0], h = logo.dot[3] - logo.dot[1], k = h / w; return extrude([[[-0.5, -0.5 * k], [0.5, -0.5 * k], [0.5, 0.5 * k], [-0.5, 0.5 * k]]], 0.17 / w, 0.011 / w); };
+/** a nota do Google, altura 1, no centro; e uma estrela de raio 1 */
+export const NOTA = { w: nota.w };
+export const grade = (): Geo => join(...(nota.poly as unknown as Ring[][]).map((p) => extrude(p, 0.2, 0.012)));
+export const star = (): Geo => extrude([Array.from({ length: 10 }, (_, i) => { const a = PI / 2 + (i * PI) / 5, r = i % 2 ? 0.47 : 1; return [cos(a) * r, sin(a) * r] as [number, number]; })], 0.42, 0.05);
