@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://barbeariarubaiyat.com.br/sitemap.xml

@@ -15,3 +15,6 @@ const offer = () => { calm.hidden = false; calm.textContent = still ? 'Ver com m
 const begin = () => { if (startFilm()) offer(); };
 const idle = (window as Window & { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
 if (still) offer(); else { const go = () => (idle ? idle(begin, { timeout: 400 }) : setTimeout(begin, 80)); document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true }); }
+
+/* contas do Google e da Meta: só no endereço definitivo */
+if (import.meta.env.MODE === 'definitivo') { const medir = () => setTimeout(() => void import('./medicao'), 1200); document.readyState === 'complete' ? medir() : addEventListener('load', medir, { once: true }); }

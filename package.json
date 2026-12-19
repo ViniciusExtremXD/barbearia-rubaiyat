@@ -5,7 +5,8 @@
     "dev": "vite",
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
-    "publicar": "npm run build && node scripts/publicar.mjs"
+    "publicar": "npm run build && node scripts/publicar.mjs",
+    "final": "tsc -p . && vite build --mode definitivo && node scripts/final.mjs"
   },
   "keywords": [],
   "author": "",
