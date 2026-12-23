@@ -31,7 +31,6 @@ npm run final      # gera final/ e rubaiyat-site-final.zip, para barbeariarubaiy
 | `src/nota.json`, `public/nota.svg` | o 5,0 em aço, com a letra Anton; feito por `scripts/nota.mjs` |
 
 - `?filme` aceita desenhar sem placa de vídeo e expõe `__film.seek(x)` e `__film.close(q)` para testes.
-- "Ver sem movimento", no rodapé, desliga o filme e fica lembrado.
 - As fotos vêm do site atual e do Instagram da barbearia; as da parte "Instagram" abrem o post original.
 - As ruas vêm do OpenStreetMap (crédito obrigatório, já no canto do mapa). Posição, endereço e nota de cada unidade vêm da
   ficha no Google Maps, lida em 18/12/2026: 1.024, 652 e 390 avaliações, todas com nota 5,0.
