@@ -46,7 +46,7 @@ const film: Film = {
 
   start(S) {
     return Promise.all(PHOTOS.map(async (p, i) => {
-      try { const b = await (await fetch(`${import.meta.env.BASE_URL}img/${p}-${S.wide ? 1200 : 720}.webp`)).blob(); S.scene.setPhoto(i, await createImageBitmap(b)); } catch { /* fica o escuro */ }
+      try { const b = await (await fetch(`${import.meta.env.BASE_URL}img/${p}-${S.wide || (devicePixelRatio || 1) > 1.4 ? 1200 : 720}.webp`)).blob(); S.scene.setPhoto(i, await createImageBitmap(b)); } catch { /* fica o escuro */ }
     }));
   },
   measure(S) {

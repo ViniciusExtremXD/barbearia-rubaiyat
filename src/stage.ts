@@ -103,7 +103,7 @@ export function play(film: Film): boolean {
   function frame(now: number) {
     raf = 0; if (document.hidden) return;
     const ms = prev ? now - prev : 16, dt = min(0.05, ms / 1000); prev = now; S.t += dt;
-    if (open) { if (ms > 27) slow += ms > 120 ? 6 : 1; else slow = max(0, slow - 0.5); if (slow > 18 && R.scale > 0.6) { slow = 0; R.scale *= 0.82; scene.resize(S.w, S.h, R.scale); } }
+    const least = min(devicePixelRatio || 1, S.wide ? 1 : 1.35); if (open) { if (ms > 40) slow += ms > 120 ? 6 : 1; else slow = max(0, slow - 0.5); if (slow > 18 && R.scale > least) { slow = 0; R.scale = max(least, R.scale * 0.85); scene.resize(S.w, S.h, R.scale); } }
     const P = readP(), Qn = readQ(), ease = 1 - Math.exp(-dt * (S.wide ? 5.5 : 9) * (1 + min(1.6, abs(P - R.raw) * 8)));
     R.raw = abs(P - R.raw) < 0.00004 ? P : R.raw + (P - R.raw) * ease; S.x = read(R.raw);
     S.q = abs(Qn - S.q) < 0.0002 ? Qn : S.q + (Qn - S.q) * ease;
